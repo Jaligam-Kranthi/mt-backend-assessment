@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:6
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./api
+    volumes:
+      - ./results:/data/results
+      - ./test.db:/app/test.db
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  worker:
+    build: ./worker
+    volumes:
+      - ./results:/data/results
+      - ./test.db:/worker/test.db
+      - ./api:/app          # <-- mount the API source so worker can import app.models
+    depends_on:
+      - redis
